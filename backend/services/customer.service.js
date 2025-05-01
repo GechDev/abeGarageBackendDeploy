@@ -87,7 +87,7 @@ async function getCustomerById(customerId) {
       WHERE customer_identifier.customer_id = ?
     `;
     const rows = await conn.query(query, [customerId]);
-
+    console.log("curtomer id", customerId)
     if (rows.length === 0) {
       throw new Error("Customer not found");
     }
@@ -98,6 +98,7 @@ async function getCustomerById(customerId) {
     throw err;
   }
 }
+
 async function searchCustomers(query) {
   try {
     const sqlQuery = `
@@ -105,7 +106,7 @@ async function searchCustomers(query) {
       INNER JOIN customer_info
       ON customer_identifier.customer_id = customer_info.customer_id
       WHERE customer_identifier.customer_email LIKE ? 
-      OR customer_identifier.customer_phone_number LIKE ?
+      OR customer_identifier.customer_phone_number LIKE ? 
       OR customer_info.customer_first_name LIKE ?
       OR customer_info.customer_last_name LIKE ?
     `;
@@ -124,11 +125,61 @@ async function searchCustomers(query) {
   }
 }
 
+async function updateCustomer(customerId, updatedData) {
+  try {
+    console.log("updated data", updatedData)
+   
+    const customer_email = updatedData.customer_email ?? null;
+    const customer_phone = updatedData.customer_phone ?? null;
+    const customer_first_name = updatedData.first_name ?? null;
+    const customer_last_name = updatedData.last_name ?? null;
+    const active_customer_status = (typeof updatedData.active_status !== 'undefined') 
+      ? (updatedData.active_customer_status ? 1 : 0) 
+      : null;
+
+    const [currentCustomer] = await conn.query(
+      "SELECT customer_email FROM customer_identifier WHERE customer_id = ?", 
+      [customerId]
+    );
+
+    if (!currentCustomer || currentCustomer.length === 0) {
+      throw new Error("Customer not found.");
+    }
+    console.log(currentCustomer)
+
+    const existingEmail = currentCustomer.customer_email;
+    console.log("existing email", existingEmail)
+    
+
+    const updateInfoQuery = `
+      UPDATE customer_info 
+      SET customer_first_name = ?, customer_last_name = ?, active_customer_status = ? 
+      WHERE customer_id = ?
+    `;
+    const infoResult = await conn.query(updateInfoQuery, [
+      customer_first_name,
+      customer_last_name,
+      active_customer_status,
+      customerId
+    ]);
+
+    if ( infoResult.affectedRows === 0) {
+      throw new Error("No changes were made.");
+    }
+
+    return true;
+  } catch (err) {
+    console.error("Error updating customer:", err.message);
+    throw err;
+  }
+}
+
 
 module.exports = {
   searchCustomers,
   checkIfCustomerExists,
   createCustomer,
   getAllCustomers,
-  getCustomerById
+  getCustomerById,
+  updateCustomer
 };

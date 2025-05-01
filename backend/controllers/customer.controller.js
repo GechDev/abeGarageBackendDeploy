@@ -46,7 +46,7 @@ async function getAllCustomers(req, res, next) {
 
 async function getCustomerById(req, res, next) {
   const customerId = req.params.customerId;
-
+  console.log("controller customerId", customerId)
   try {
     const customer = await customerService.getCustomerById(customerId);
     
@@ -91,9 +91,35 @@ async function searchCustomers(req, res, next) {
   }
 }
 
+async function updateCustomer(req, res, next) {
+  const customerId = req.params.customerId;
+  const updatedData = req.body;
+
+  try {
+    const result = await customerService.updateCustomer(customerId, updatedData);
+
+    if (!result) {
+      return res.status(404).json({
+        error: "Customer not found or no changes made"
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      message: "Customer updated successfully!"
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      error: "Error updating customer!"
+    });
+  }
+}
+
 module.exports = {
   createCustomer,
   getAllCustomers,
   getCustomerById,
-  searchCustomers, 
+  searchCustomers,
+  updateCustomer
 };

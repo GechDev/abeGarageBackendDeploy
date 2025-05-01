@@ -60,7 +60,24 @@ const addVehicle = async (req, res) => {
   }
 };
 
+const getAllVehicles = async (req, res) => {
+  console.log("getAllVehicles controller called");
+
+  try {
+    const vehicles = await vehicleService.getAllVehicles();
+
+    res.status(200).json({
+      status: 'success',
+      data: vehicles,
+    });
+  } catch (error) {
+    console.error('Error fetching all vehicles:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 module.exports = {
   getVehiclesByCustomerId,
   addVehicle,
+  getAllVehicles, 
 };

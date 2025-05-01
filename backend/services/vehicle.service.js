@@ -17,9 +17,7 @@ async function getVehiclesByCustomerId(customerId) {
       FROM customer_vehicle_info 
       WHERE customer_id = ?
     `;
-
     const rows = await conn.query(query, [customerId]);
-   
     return rows;
   } catch (err) {
     console.error("Error fetching vehicles for customer:", err);
@@ -28,7 +26,6 @@ async function getVehiclesByCustomerId(customerId) {
 }
 
 async function createVehicle(vehicleData) {
-  
   const {
     customerId,
     vehicle_year,
@@ -76,7 +73,41 @@ async function createVehicle(vehicleData) {
   }
 }
 
+
+async function getAllVehicles() {
+  try {
+    const query = `
+      SELECT 
+        v.vehicle_id,
+        v.customer_id,
+        v.vehicle_year,
+        v.vehicle_make,
+        v.vehicle_model,
+        v.vehicle_type,
+        v.vehicle_mileage,
+        v.vehicle_tag,
+        v.vehicle_serial,
+        v.vehicle_color,
+        ci.customer_first_name,
+        ci.customer_last_name,
+        c.customer_email,
+        c.customer_phone_number
+      FROM customer_vehicle_info v
+      JOIN customer_info ci ON v.customer_id = ci.customer_id
+      JOIN customer_identifier c ON v.customer_id = c.customer_id
+    `;
+
+    const rows = await conn.query(query);
+    console.log(rows)
+    return rows;
+  } catch (err) {
+    console.error("Error fetching all vehicles:", err);
+    throw err;
+  }
+}
+
 module.exports = {
   getVehiclesByCustomerId,
   createVehicle,
+  getAllVehicles, 
 };

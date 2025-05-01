@@ -6,6 +6,7 @@ const bcrypt = require('bcrypt');
 const employeeService = require("./employee.service");
 // Handle employee login 
 async function logIn(employeeData) {
+  console.log("login service called");
   try {
     let returnData = {}; // Object to be returned
     const employee = await employeeService.getEmployeeByEmail(employeeData.employee_email);
